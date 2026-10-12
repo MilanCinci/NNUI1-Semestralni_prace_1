@@ -8,10 +8,20 @@ using System.Windows.Media.Imaging;
 
 namespace NNUI1_Semestralni_prace_1.Perzistence
 {
+    /// <summary>
+    /// Třída sloužící ke správě a perzistenci souborů
+    /// </summary>
     public static class SpravaSouboru
     {
         private const string CestaKObrazkum = "Images";
 
+        /// <summary>
+        /// Metoda slouží k načtení obrázku ze souborového systému podle zvoleného názvu souboru
+        /// </summary>
+        /// <param name="nazevSouboru">Název souboru</param>
+        /// <returns></returns>
+        /// <exception cref="ArgumentException">Výjimka se vystaví, pokud je zadaný název souboru prázdný či NULL</exception>
+        /// <exception cref="FileNotFoundException">Výjimka se vystaví, pokud nebyl nalezen žádný soubor se zadaným názvem</exception>
         public static BitmapImage? NactiObrazek(string nazevSouboru)
         {
             if(nazevSouboru == String.Empty || String.IsNullOrWhiteSpace(nazevSouboru))

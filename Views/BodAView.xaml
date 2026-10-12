@@ -14,25 +14,29 @@
         </Grid.RowDefinitions>
 
         <!-- Ovládací panel -->
-        <Border Grid.Row="0" Background="#F0F0F0" Padding="10" Margin="0,0,0,5">
-            <WrapPanel VerticalAlignment="Center">
-                <Label Content="Start X:" VerticalAlignment="Center"/>
-                <TextBox Text="{Binding StartX, UpdateSourceTrigger=PropertyChanged}" Width="45" Margin="2" VerticalContentAlignment="Center" IsHitTestVisible="False" IsTabStop="False"/>
+        <Border Grid.Row="0" Background="#FFC3D9F4" Padding="10" Margin="0,0,0,5">
+            <DockPanel LastChildFill="False">
+                <StackPanel DockPanel.Dock="Left" Orientation="Horizontal" VerticalAlignment="Center">
+                    
+                    <Label Content="Směr natočení:" VerticalAlignment="Center" Foreground="{DynamicResource TextDark}"/>
+                    <ComboBox Style="{StaticResource ModernComboBoxStyle}" ItemsSource="{Binding DostupneSmery}" SelectedItem="{Binding VybranySmer}" Width="90" Margin="2,2,0,2" FontSize="12" TabIndex="1"/>
+                    
+                </StackPanel>
 
-                <Label Content="Y:" VerticalAlignment="Center" Margin="5,0,0,0"/>
-                <TextBox Text="{Binding StartY, UpdateSourceTrigger=PropertyChanged}" Width="45" Margin="2" VerticalContentAlignment="Center" IsHitTestVisible="False" IsTabStop="False"/>
+                <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center">
+                    <Label Content="Start X:" VerticalAlignment="Center"/>
+                    <TextBox Style="{StaticResource ModernTextBoxStyle}" Text="{Binding StartX, UpdateSourceTrigger=PropertyChanged}" Width="45" Margin="2" VerticalContentAlignment="Center" IsHitTestVisible="False" IsTabStop="False"/>
 
-                <Label Content="Směr:" VerticalAlignment="Center" Margin="10,0,0,0"/>
-                <ComboBox ItemsSource="{Binding DostupneSmery}" SelectedItem="{Binding VybranySmer}" Width="90" Margin="2"/>
+                    <Label Content="Y:" VerticalAlignment="Center" Margin="5,0,0,0" Foreground="{DynamicResource TextDark}"/>
+                    <TextBox Style="{StaticResource ModernTextBoxStyle}" Text="{Binding StartY, UpdateSourceTrigger=PropertyChanged}" Width="45" Margin="2" VerticalContentAlignment="Center" IsHitTestVisible="False" IsTabStop="False"/>
 
-                <Label Content="Cíl X:" VerticalAlignment="Center" Margin="15,0,0,0"/>
-                <TextBox Text="{Binding CilX, UpdateSourceTrigger=PropertyChanged}" Width="45" Margin="2" VerticalContentAlignment="Center" IsHitTestVisible="False" IsTabStop="False"/>
+                    <Label Content="Cíl X:" VerticalAlignment="Center" Margin="25,0,0,0" Foreground="{DynamicResource TextDark}"/>
+                    <TextBox Style="{StaticResource ModernTextBoxStyle}" Text="{Binding CilX, UpdateSourceTrigger=PropertyChanged}" Width="45" Margin="2" VerticalContentAlignment="Center" IsHitTestVisible="False" IsTabStop="False"/>
 
-                <Label Content="Y:" VerticalAlignment="Center" Margin="5,0,0,0"/>
-                <TextBox Text="{Binding CilY, UpdateSourceTrigger=PropertyChanged}" Width="45" Margin="2" VerticalContentAlignment="Center" IsHitTestVisible="False" IsTabStop="False"/>
-
-                <Button Content="Najít cestu (A*)" Command="{Binding SpustitCommand}" Margin="20,2,2,2" Padding="15,4" FontWeight="Bold"/>
-            </WrapPanel>
+                    <Label Content="Y:" VerticalAlignment="Center" Margin="5,0,0,0" Foreground="{DynamicResource TextDark}"/>
+                    <TextBox Style="{StaticResource ModernTextBoxStyle}" Text="{Binding CilY, UpdateSourceTrigger=PropertyChanged}" Width="45" Margin="2" VerticalContentAlignment="Center" IsHitTestVisible="False" IsTabStop="False"/>
+                </StackPanel>
+            </DockPanel>
         </Border>
 
         <!-- Zobrazení bludiště a nápovědy -->
@@ -48,7 +52,6 @@
                         <ScaleTransform ScaleX="9" ScaleY="9"/>
                     </Grid.LayoutTransform>
 
-                    <!-- Vazba na Bludiste místo původního MapaBitmapa -->
                     <Canvas Width="{Binding Bludiste.PixelWidth}" 
                             Height="{Binding Bludiste.PixelHeight}">
 
@@ -62,7 +65,7 @@
                                MouseLeftButtonDown="Image_MouseLeftButtonDown"
                                MouseRightButtonDown="Image_MouseRightButtonDown"/>
 
-                        <!-- Avatar Agenta navázaný na SouradniceXAgenta a SouradniceYAgenta -->
+                        <!-- Avatar Agenta -->
                         <Image Source="{Binding AgentAktualniAvatar}"
                                Width="2" Height="2"
                                Canvas.Left="{Binding SouradniceXAgenta}"
@@ -77,24 +80,111 @@
                 </Grid>
             </ScrollViewer>
 
-            <Border Grid.Column="1" Background="#FAFAFA" BorderBrush="#E0E0E0" BorderThickness="1,0,0,0" Padding="15" Width="220">
-                <StackPanel>
-                    <TextBlock Text="Ovládání" FontWeight="Bold" Margin="0,0,0,10" FontSize="14"/>
-                    <TextBlock Text="• Levé tlačítko:" FontWeight="SemiBold"/>
-                    <TextBlock Text="Výběr počátečního bodu" TextWrapping="Wrap" Margin="10,0,0,8" Foreground="#555"/>
-                    <TextBlock Text="• Pravé tlačítko:" FontWeight="SemiBold"/>
-                    <TextBlock Text="Výběr cílového bodu" TextWrapping="Wrap" Margin="10,0,0,0" Foreground="#555"/>
-                </StackPanel>
+            <Border Grid.Column="1" Background="#FFFFF8DE" BorderBrush="#E0E0E0" BorderThickness="1,0,0,0" Padding="10" Width="250">
+                <Grid>
+                    <Grid.RowDefinitions>
+                        <RowDefinition/>
+                        <RowDefinition/>
+                    </Grid.RowDefinitions>
+
+                    <StackPanel Grid.Row="0">
+                        <TextBlock Text="Ovládání" FontWeight="Bold" Margin="0,0,0,3" FontSize="18" Foreground="{DynamicResource TextDark}"/>
+                        <Separator Background="#FFC5C5C5" Height="2" Margin="0,2,0,15"/>
+                        <TextBlock Text="• Levé tlačítko:" FontWeight="SemiBold" Foreground="{DynamicResource TextDark}"/>
+                        <TextBlock Text="Výběr počátečního bodu" TextWrapping="Wrap" Margin="16,0,0,8" Foreground="#555"/>
+                        <TextBlock Text="• Pravé tlačítko:" FontWeight="SemiBold" Foreground="{DynamicResource TextDark}"/>
+                        <TextBlock Text="Výběr cílového bodu" TextWrapping="Wrap" Margin="16,0,0,0" Foreground="#555"/>
+                        <Button Style="{StaticResource ModernButtonStyle}" Content="Najít cestu" Command="{Binding SpustitCommand}" Margin="0,30,0,2" Padding="15,4" HorizontalAlignment="Center" VerticalAlignment="Center" FontSize="14" TabIndex="2"/>
+                    </StackPanel>
+
+                    <Grid Grid.Row="1">
+                        <Grid.RowDefinitions>
+                            <RowDefinition/>
+                            <RowDefinition Height="7*"/>
+                        </Grid.RowDefinitions>
+
+                        <StackPanel Grid.Row="0">
+                            <TextBlock Text="Legenda" Margin="0,0,0,3" FontSize="18" FontWeight="Bold" Foreground="{DynamicResource TextDark}"/>
+                            <Separator Background="#FFC5C5C5" Height="2" Margin="0,2,0,15"/>
+                        </StackPanel>
+                        
+                        <Grid Grid.Row="1">
+                            <Grid.RowDefinitions>
+                                <RowDefinition/>
+                                <RowDefinition/>
+                                <RowDefinition/>
+                                <RowDefinition/>
+                            </Grid.RowDefinitions>
+
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition/>
+                                <ColumnDefinition/>
+                            </Grid.ColumnDefinitions>
+
+                            <Rectangle 
+                                Grid.Row="0" 
+                                Grid.Column="0" 
+                                Fill="#FF00C800" 
+                                Margin="36,14,36,14"/>
+
+                            <TextBlock 
+                                Grid.Row="0"
+                                Grid.Column="1"
+                                Text="Start" 
+                                HorizontalAlignment="Left" 
+                                VerticalAlignment="Center" Foreground="{DynamicResource TextDark}"/>
+
+                            <Rectangle 
+                                Grid.Row="1" 
+                                Grid.Column="0" 
+                                Fill="#FFFF0080" 
+                                Margin="36,14,36,14"/>
+
+                            <TextBlock 
+                                Grid.Row="1"
+                                Grid.Column="1"
+                                Text="Cíl" 
+                                HorizontalAlignment="Left" 
+                                VerticalAlignment="Center" Foreground="{DynamicResource TextDark}"/>
+
+                            <Rectangle 
+                                Grid.Row="2" 
+                                Grid.Column="0" 
+                                Fill="Red" 
+                                Margin="36,14,36,14"/>
+
+                            <TextBlock 
+                                Grid.Row="2"
+                                Grid.Column="1"
+                                Text="Nejlepší cesta" 
+                                HorizontalAlignment="Left" 
+                                VerticalAlignment="Center" Foreground="{DynamicResource TextDark}"/>
+
+                            <Rectangle 
+                                Grid.Row="3" 
+                                Grid.Column="0" 
+                                Fill="Blue" 
+                                Margin="36,14,36,14"/>
+
+                            <TextBlock 
+                                Grid.Row="3"
+                                Grid.Column="1"
+                                Text="Prohledaný prostor" 
+                                HorizontalAlignment="Left" 
+                                VerticalAlignment="Center" Foreground="{DynamicResource TextDark}"/>
+                        </Grid>
+                    </Grid>
+                </Grid>
             </Border>
         </Grid>
 
         <!-- Stavový řádek -->
         <StatusBar Grid.Row="2">
-            <StatusBarItem>
+            <StatusBarItem Background="#FFC3D9F4" Foreground="{DynamicResource TextDark}">
                 <TextBlock Text="{Binding StatusZprava}" FontWeight="SemiBold"/>
             </StatusBarItem>
             <Separator/>
-            <StatusBarItem>
+            <StatusBarItem Background="#FFC3D9F4">
                 <TextBlock Text="{Binding CenaZprava}" Foreground="DarkBlue" FontWeight="Bold"/>
             </StatusBarItem>
         </StatusBar>
