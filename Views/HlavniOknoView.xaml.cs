@@ -20,6 +20,9 @@ namespace NNUI1_Semestralni_prace_1.Views
     /// </summary>
     public partial class HlavniOknoView : Window
     {
+        /// <summary>
+        /// Bezparametrický konstruktor pro inicializi okna
+        /// </summary>
         public HlavniOknoView()
         {
             InitializeComponent();

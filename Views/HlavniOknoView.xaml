@@ -6,14 +6,21 @@
         xmlns:local="clr-namespace:NNUI1_Semestralni_prace_1.Views"
         xmlns:views="clr-namespace:NNUI1_Semestralni_prace_1.Views"
         mc:Ignorable="d"
-        Title="HlavniOknoView" Height="600" Width="800">
+        Title="NNUI1 - Sem. práce 1"
+        Height="600"
+        Width="800">
     <Grid>
         <Grid>
+
             <TabControl>
                 <TabItem Header="Bod A">
                     <views:BodAView DataContext="{Binding BodAVM}"/>
                 </TabItem>
+                <TabItem Header="Bod C">
+                    <views:BodCView DataContext="{Binding BodCVM}"/>
+                </TabItem>
             </TabControl>
+            
         </Grid>
     </Grid>
 </Window>

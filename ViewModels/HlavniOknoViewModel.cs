@@ -23,6 +23,11 @@ namespace NNUI1_Semestralni_prace_1.ViewModels
         public BodAViewModel BodAVM { get; }
 
         /// <summary>
+        /// ViewModel bodu C
+        /// </summary>
+        public BodCViewModel BodCVM { get; }
+
+        /// <summary>
         /// Bezparametrický konstruktor pro inicializaci ViewModelu
         /// </summary>
         public HlavniOknoViewModel()
@@ -30,6 +35,7 @@ namespace NNUI1_Semestralni_prace_1.ViewModels
             _dialogService = new DialogService();
 
             BodAVM = new BodAViewModel(_dialogService);
+            BodCVM = new BodCViewModel(_dialogService);
         }
     }
 }

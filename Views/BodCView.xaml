@@ -1,0 +1,385 @@
+﻿<UserControl x:Class="NNUI1_Semestralni_prace_1.Views.BodCView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008" 
+             xmlns:local="clr-namespace:NNUI1_Semestralni_prace_1.Views"
+             mc:Ignorable="d" 
+             d:DesignHeight="600" 
+             d:DesignWidth="950">
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+            <RowDefinition Height="Auto"/>
+        </Grid.RowDefinitions>
+
+        <!-- Ovládací panel -->
+        <Border Grid.Row="0" 
+                Background="#FFC3D9F4" Padding="8" 
+                Margin="0,0,0,5">
+            <StackPanel>
+                
+                <!-- 1. řádek: Výběr bludiště, algoritmu a směru -->
+                <StackPanel Orientation="Horizontal" 
+                            VerticalAlignment="Center">
+                    <Label Content="Bludiště:" 
+                           FontWeight="Bold" 
+                           VerticalAlignment="Center"/>
+                    <ComboBox Style="{DynamicResource ModernComboBoxStyle}" 
+                              ItemsSource="{Binding SeznamObrazku}" 
+                              SelectedItem="{Binding VybranyObrazek}" 
+                              Width="150" 
+                              Margin="2,2,0,2" 
+                              IsEnabled="{Binding LzeUpravovatNastaveni}" 
+                              TabIndex="1"/>
+
+                    <Button Style="{DynamicResource ModernButtonStyle}" 
+                            Content="↻" 
+                            Command="{Binding ObnovitSeznamCommand}" 
+                            Margin="6,2,15,2" 
+                            Padding="6,2" 
+                            ToolTip="Obnovení seznamu bludišť" 
+                            TabIndex="9"/>
+
+                    <Label Content="Algoritmus:" 
+                           FontWeight="Bold" 
+                           VerticalAlignment="Center"/>
+                    <ComboBox Style="{DynamicResource ModernComboBoxStyle}" 
+                              ItemsSource="{Binding DostupneAlgoritmy}" 
+                              SelectedValue="{Binding VybranyAlgoritmus}" 
+                              SelectedValuePath="Key"
+                              DisplayMemberPath="Value"
+                              Width="120" 
+                              Margin="2,2,15,2" 
+                              IsEnabled="{Binding LzeUpravovatNastaveni}" 
+                              TabIndex="2"/>
+
+                    <Label Content="Směr:" 
+                           FontWeight="Bold" 
+                           VerticalAlignment="Center"/>
+                    <ComboBox Style="{DynamicResource ModernComboBoxStyle}" 
+                              ItemsSource="{Binding DostupneSmery}" 
+                              SelectedItem="{Binding VybranySmer}" 
+                              Width="90" 
+                              Margin="2" 
+                              IsEnabled="{Binding LzeUpravovatNastaveni}" 
+                              TabIndex="3"/>
+                </StackPanel>
+
+                <!-- 2. řádek: Souřadnice Startu a Cíle přímo pod comboboxy -->
+                <StackPanel Orientation="Horizontal" 
+                            VerticalAlignment="Center" 
+                            Margin="0,6,0,0">
+                    <Label Content="Start X:" 
+                           FontWeight="SemiBold" 
+                           VerticalAlignment="Center"/>
+                    <TextBox Style="{DynamicResource ModernTextBoxStyle}" 
+                             Text="{Binding StartX, UpdateSourceTrigger=PropertyChanged}" 
+                             Width="45" 
+                             Margin="2,2,0,2" 
+                             VerticalContentAlignment="Center" 
+                             IsReadOnly="True" 
+                             IsTabStop="False"/>
+
+                    <Label Content="Y:" 
+                           FontWeight="SemiBold" 
+                           VerticalAlignment="Center"
+                           Margin="8,0,0,0"/>
+                    <TextBox Style="{DynamicResource ModernTextBoxStyle}" 
+                             Text="{Binding StartY, UpdateSourceTrigger=PropertyChanged}" 
+                             Width="45" Margin="2,2,8,2" 
+                             VerticalContentAlignment="Center" 
+                             IsReadOnly="True" 
+                             IsTabStop="False"/>
+
+                    <Label Content="Cíl X:"
+                           FontWeight="SemiBold"
+                           VerticalAlignment="Center"
+                           Margin="8,0,0,0"/>
+                    <TextBox Style="{DynamicResource ModernTextBoxStyle}" 
+                             Text="{Binding CilX, UpdateSourceTrigger=PropertyChanged}" 
+                             Width="45"
+                             Margin="2,2,0,2"
+                             VerticalContentAlignment="Center" 
+                             IsReadOnly="True" 
+                             IsTabStop="False"/>
+
+                    <Label Content="Y:" 
+                           FontWeight="SemiBold" 
+                           VerticalAlignment="Center" 
+                           Margin="8,0,0,0"/>
+                    <TextBox Style="{DynamicResource ModernTextBoxStyle}" 
+                             Text="{Binding CilY, UpdateSourceTrigger=PropertyChanged}" 
+                             Width="45" 
+                             Margin="2" 
+                             VerticalContentAlignment="Center" 
+                             IsReadOnly="True" 
+                             IsTabStop="False"/>
+                </StackPanel>
+            </StackPanel>
+        </Border>
+
+        <!-- Zobrazení scény -->
+        <Grid Grid.Row="1">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*"/>
+                <ColumnDefinition Width="250"/>
+            </Grid.ColumnDefinitions>
+
+            <!-- Prostor bludiště -->
+            <Border Grid.Column="0" 
+                    Background="#FFF4F4F4" 
+                    Margin="10" 
+                    ClipToBounds="True">
+                <Viewbox Stretch="Uniform">
+                    <Grid Width="{Binding Bludiste.PixelWidth}" 
+                          Height="{Binding Bludiste.PixelHeight}">
+
+                        <!-- Samotné barevné bludiště -->
+                        <Image x:Name="ImgBludiste"
+                               Source="{Binding Bludiste}" 
+                               Stretch="Fill" 
+                               SnapsToDevicePixels="True"
+                               RenderOptions.BitmapScalingMode="NearestNeighbor"
+                               Cursor="Hand"
+                               MouseLeftButtonDown="Image_MouseLeftButtonDown"
+                               MouseRightButtonDown="Image_MouseRightButtonDown"/>
+
+                        <!-- Vrstva s agentem -->
+                        <Canvas IsHitTestVisible="False">
+                            <Image Source="{Binding AgentAktualniAvatar}"
+                                   Width="{Binding VelikostAgenta}" 
+                                   Height="{Binding VelikostAgenta}"
+                                   Canvas.Left="{Binding SouradniceXAgenta}"
+                                   Canvas.Top="{Binding SouradniceYAgenta}"
+                                   RenderOptions.BitmapScalingMode="HighQuality">
+                                <Image.RenderTransform>
+                                    <TranslateTransform X="{Binding OdsazeniAgenta}" 
+                                                        Y="{Binding OdsazeniAgenta}"/>
+                                </Image.RenderTransform>
+                            </Image>
+                        </Canvas>
+
+                    </Grid>
+                </Viewbox>
+            </Border>
+
+            <!-- Boční panel -->
+            <Border Grid.Column="1" 
+                    Background="#FFFFF8DE" 
+                    BorderBrush="#E0E0E0" 
+                    BorderThickness="1,0,0,0" 
+                    Padding="12,0,0,0">
+                <ScrollViewer VerticalScrollBarVisibility="Auto" 
+                              Padding="0,0,12,12">
+
+                    <ScrollViewer.Resources>
+                        <Style TargetType="{x:Type ScrollBar}"
+                               BasedOn="{StaticResource ModernScrollBarStyle}"/>
+                    </ScrollViewer.Resources>
+
+                    <Border>
+                        <Grid>
+                            <Grid.RowDefinitions>
+                                <RowDefinition Height="0.35*"/>
+                                <RowDefinition/>
+                                <RowDefinition/>
+                                <RowDefinition Height="1.25*"/>
+                            </Grid.RowDefinitions>
+
+                            <!-- Analýza bludiště -->
+                            <StackPanel Grid.Row="0">
+                                <TextBlock Text="Analýza bludiště" 
+                                           FontWeight="Bold" 
+                                           Margin="0,12,0,3" 
+                                           FontSize="18" 
+                                           Foreground="{DynamicResource TextDark}"/>
+                                <Separator Background="#FFC5C5C5" 
+                                           Height="2" 
+                                           Margin="0,2,0,15"/>
+                                <TextBlock Text="{Binding AnalyzaBludiste}" 
+                                           TextWrapping="Wrap" 
+                                           Foreground="{DynamicResource TextDark}" 
+                                           Margin="0,0,0,15"/>
+                            </StackPanel>
+
+                            <!-- Ovládání animace -->
+                            <StackPanel Grid.Row="1">
+                                <TextBlock Text="Animace" 
+                                           FontWeight="Bold" 
+                                           Margin="0,0,0,3" 
+                                           FontSize="18" 
+                                           Foreground="{DynamicResource TextDark}"/>
+                                <Separator Background="#FFC5C5C5" 
+                                           Height="2" 
+                                           Margin="0,2,0,15"/>
+                                <CheckBox Content="Bez animace"
+                                          IsChecked="{Binding BezAnimace}"
+                                          VerticalAlignment="Center"
+                                          Margin="0,0,0,15"
+                                          IsEnabled="{Binding LzeZaskrnoutBezAnimace}" 
+                                          TabIndex="4"/>
+                                <TextBlock Text="Prodleva:" 
+                                           Margin="4,0,0,0"/>
+                                <Slider Minimum="10" 
+                                        Maximum="1000" 
+                                        Value="{Binding RychlostKrokuMs}" 
+                                        Width="85"
+                                        VerticalAlignment="Center" 
+                                        TabIndex="5"/>
+                                <TextBlock Text="{Binding RychlostKrokuMs, StringFormat='{}{0} ms'}" 
+                                           Width="50" 
+                                           VerticalAlignment="Center" 
+                                           Margin="0,3,0,15"/>
+                                <Button Style="{DynamicResource ModernButtonStyle}" 
+                                        Content="Pauza / Dále" 
+                                        Command="{Binding PozastavitCommand}" 
+                                        Margin="0,0,0,15" 
+                                        Padding="8,4" 
+                                        TabIndex="6"/>
+                                <Button Style="{DynamicResource DangerButtonStyle}" 
+                                        Content="Zastavit" 
+                                        Command="{Binding ZastavitCommand}" 
+                                        Margin="0,0,0,20" 
+                                        Padding="8,4" TabIndex="7"/>
+                            </StackPanel>
+
+                            <!-- Ovládání algoritmu -->
+                            <StackPanel Grid.Row="2">
+                                <TextBlock Text="Ovládání" 
+                                           FontWeight="Bold" 
+                                           Margin="0,0,0,3" 
+                                           FontSize="18" 
+                                           Foreground="{DynamicResource TextDark}"/>
+                                <Separator Background="#FFC5C5C5" 
+                                           Height="2" 
+                                           Margin="0,2,0,15"/>
+                                <TextBlock Text="• Levé tlačítko:" 
+                                           FontWeight="SemiBold" 
+                                           Foreground="{DynamicResource TextDark}"/>
+                                <TextBlock Text="Výběr počátečního bodu" 
+                                           TextWrapping="Wrap" 
+                                           Margin="16,0,0,8" 
+                                           Foreground="#555"/>
+                                <TextBlock Text="• Pravé tlačítko:" 
+                                           FontWeight="SemiBold"
+                                           Foreground="{DynamicResource TextDark}"/>
+                                <TextBlock Text="Výběr cílového bodu" 
+                                           TextWrapping="Wrap" 
+                                           Margin="16,0,0,0" 
+                                           Foreground="#555"/>
+                                <Button Style="{StaticResource ModernButtonStyle}" 
+                                        Content="Najít cestu" 
+                                        Command="{Binding SpustitCommand}" 
+                                        Margin="0,30,0,15" 
+                                        Padding="15,4" 
+                                        HorizontalAlignment="Center" 
+                                        VerticalAlignment="Center" 
+                                        FontSize="14" 
+                                        TabIndex="8"/>
+                            </StackPanel>
+
+                            <!-- Legenda -->
+                            <Grid Grid.Row="3">
+                                <Grid.RowDefinitions>
+                                    <RowDefinition/>
+                                    <RowDefinition Height="7*"/>
+                                </Grid.RowDefinitions>
+
+                                <StackPanel Grid.Row="0">
+                                    <TextBlock 
+                                        Text="Legenda"
+                                        Margin="0,0,0,3" 
+                                        FontSize="18" 
+                                        FontWeight="Bold" 
+                                        Foreground="{DynamicResource TextDark}"/>
+                                    <Separator Background="#FFC5C5C5" 
+                                               Height="2" 
+                                               Margin="0,2,0,15"/>
+                                </StackPanel>
+
+                                <Grid Grid.Row="1">
+                                    <Grid.RowDefinitions>
+                                        <RowDefinition/>
+                                        <RowDefinition/>
+                                        <RowDefinition/>
+                                        <RowDefinition/>
+                                    </Grid.RowDefinitions>
+
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition/>
+                                        <ColumnDefinition/>
+                                    </Grid.ColumnDefinitions>
+
+                                    <Rectangle Grid.Row="0" 
+                                        Grid.Column="0" 
+                                        Fill="#FF00C800" 
+                                        Margin="36,4,36,4"/>
+
+                                    <TextBlock Grid.Row="0"
+                                               Grid.Column="1"
+                                               Text="Start" 
+                                               HorizontalAlignment="Left" 
+                                               VerticalAlignment="Center" 
+                                               Foreground="{DynamicResource TextDark}"/>
+
+                                    <Rectangle Grid.Row="1" 
+                                               Grid.Column="0" 
+                                               Fill="#FFFF0080" 
+                                               Margin="36,4,36,4"/>
+
+                                    <TextBlock Grid.Row="1"
+                                               Grid.Column="1"
+                                               Text="Cíl" 
+                                               HorizontalAlignment="Left" 
+                                               VerticalAlignment="Center" 
+                                               Foreground="{DynamicResource TextDark}"/>
+
+                                    <Rectangle Grid.Row="2" 
+                                               Grid.Column="0" 
+                                               Fill="Red" 
+                                               Margin="36,4,36,4"/>
+
+                                    <TextBlock Grid.Row="2"
+                                               Grid.Column="1"
+                                               Text="Nejlepší cesta" 
+                                               HorizontalAlignment="Left" 
+                                               VerticalAlignment="Center" 
+                                               Foreground="{DynamicResource TextDark}"/>
+
+                                    <Rectangle Grid.Row="3" 
+                                               Grid.Column="0" 
+                                               Fill="Blue" 
+                                               Margin="36,4,36,4"/>
+
+                                    <TextBlock Grid.Row="3"
+                                               Grid.Column="1"
+                                               Text="Prohledaný prostor" 
+                                               HorizontalAlignment="Left" 
+                                               VerticalAlignment="Center" 
+                                               Foreground="{DynamicResource TextDark}"/>
+                                </Grid>
+                            </Grid>
+                        </Grid>
+                    </Border>
+                </ScrollViewer>
+            </Border>
+        </Grid>
+
+        <!-- Stavový řádek -->
+        <StatusBar Grid.Row="2" 
+                   Background="#FFC3D9F4">
+            <StatusBarItem>
+                <TextBlock Text="{Binding StatusZprava}" 
+                           FontWeight="SemiBold"/>
+            </StatusBarItem>
+            <Separator/>
+            <StatusBarItem>
+                <TextBlock Text="{Binding MetrikyZprava}" 
+                           FontWeight="Bold" 
+                           Foreground="DarkBlue"/>
+            </StatusBarItem>
+        </StatusBar>
+    </Grid>
+</UserControl>

@@ -11,6 +11,9 @@
         <SolidColorBrush x:Key="BorderHoverGray" Color="#999999"/>
         <SolidColorBrush x:Key="BackgroundLight" Color="#FFFFFF"/>
         <SolidColorBrush x:Key="TextDark" Color="#222222"/>
+        <SolidColorBrush x:Key="PrimaryRed" Color="#FFA80000"/>
+        <SolidColorBrush x:Key="TextWhite" Color="White"/>
+        <SolidColorBrush x:Key="BorderRed" Color="#FFBA0B0B"/>
 
         <!-- Moderní styl pro tlačítka -->
         <Style x:Key="ModernButtonStyle" TargetType="Button">
@@ -62,6 +65,73 @@
                 </Setter.Value>
             </Setter>
         </Style>
+
+
+        <!-- Varovný styl pro tlačítka -->
+        <Style x:Key="DangerButtonStyle"
+               TargetType="Button"
+               BasedOn="{StaticResource ModernButtonStyle}">
+
+            <Setter Property="Background" Value="{StaticResource PrimaryRed}"/>
+            <Setter Property="Foreground" Value="{StaticResource TextWhite}"/>
+            <Setter Property="BorderBrush" Value="{StaticResource BorderRed}"/>
+
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border x:Name="border"
+                        Background="{TemplateBinding Background}"
+                        BorderBrush="{TemplateBinding BorderBrush}"
+                        BorderThickness="{TemplateBinding BorderThickness}"
+                        CornerRadius="4">
+
+                            <Border.Effect>
+                                <DropShadowEffect BlurRadius="4"
+                                          ShadowDepth="1"
+                                          Opacity="0.15"
+                                          Color="#000000"/>
+                            </Border.Effect>
+
+                            <ContentPresenter HorizontalAlignment="Center"
+                                      VerticalAlignment="Center"
+                                      Margin="{TemplateBinding Padding}"/>
+                        </Border>
+
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="border"
+                                Property="Background"
+                                Value="#FF850000"/>
+                                <Setter TargetName="border"
+                                Property="BorderBrush"
+                                Value="#FF850000"/>
+                            </Trigger>
+
+                            <Trigger Property="IsPressed" Value="True">
+                                <Setter TargetName="border"
+                                Property="Background"
+                                Value="#FF650000"/>
+                                <Setter TargetName="border"
+                                Property="BorderBrush"
+                                Value="#FF650000"/>
+                            </Trigger>
+
+                            <Trigger Property="IsEnabled" Value="False">
+                                <Setter TargetName="border"
+                                Property="Background"
+                                Value="#FFEAEAEA"/>
+                                <Setter TargetName="border"
+                                Property="BorderBrush"
+                                Value="{StaticResource BorderGray}"/>
+                                <Setter Property="Foreground"
+                                Value="#888888"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
 
         <!-- Moderní styl pro textboxy -->
         <Style x:Key="ModernTextBoxStyle" TargetType="TextBox">
@@ -198,10 +268,98 @@
                             <Trigger Property="IsKeyboardFocusWithin" Value="True">
                                 <Setter Property="BorderBrush" Value="{StaticResource PrimaryBlue}"/>
                             </Trigger>
+                            <Trigger Property="IsEnabled" Value="False">
+                                <Setter Property="BorderBrush"
+                                        Value="{StaticResource BorderGray}"/>
+                                <Setter Property="Foreground"
+                                        Value="#888888"/>
+                            </Trigger>
                         </ControlTemplate.Triggers>
                     </ControlTemplate>
                 </Setter.Value>
             </Setter>
         </Style>
+
+        <!-- Moderní styl posuvníku -->
+        <Style x:Key="ModernScrollBarStyle"
+               TargetType="{x:Type ScrollBar}">
+
+            <Setter Property="Width" Value="8"/>
+            <Setter Property="Background" Value="Transparent"/>
+            <Setter Property="Foreground" Value="#FFB8B8B8"/>
+
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="{x:Type ScrollBar}">
+                        <Grid Background="{TemplateBinding Background}">
+                            <Track x:Name="PART_Track"
+                           IsDirectionReversed="True"
+                           Focusable="False">
+
+                                <Track.DecreaseRepeatButton>
+                                    <RepeatButton
+                                Command="ScrollBar.PageUpCommand"
+                                Focusable="False"
+                                IsTabStop="False"
+                                Opacity="0">
+                                        <RepeatButton.Template>
+                                            <ControlTemplate TargetType="{x:Type RepeatButton}">
+                                                <Border Background="Transparent"/>
+                                            </ControlTemplate>
+                                        </RepeatButton.Template>
+                                    </RepeatButton>
+                                </Track.DecreaseRepeatButton>
+
+                                <Track.Thumb>
+                                    <Thumb Background="{TemplateBinding Foreground}"
+                                   MinHeight="30">
+                                        <Thumb.Template>
+                                            <ControlTemplate TargetType="{x:Type Thumb}">
+                                                <Border x:Name="ThumbBorder"
+                                                Background="{TemplateBinding Background}"
+                                                CornerRadius="4"
+                                                Margin="1"/>
+
+                                                <ControlTemplate.Triggers>
+                                                    <Trigger Property="IsMouseOver"
+                                                     Value="True">
+                                                        <Setter TargetName="ThumbBorder"
+                                                        Property="Background"
+                                                        Value="#FF888888"/>
+                                                    </Trigger>
+
+                                                    <Trigger Property="IsDragging"
+                                                     Value="True">
+                                                        <Setter TargetName="ThumbBorder"
+                                                        Property="Background"
+                                                        Value="#FF666666"/>
+                                                    </Trigger>
+                                                </ControlTemplate.Triggers>
+                                            </ControlTemplate>
+                                        </Thumb.Template>
+                                    </Thumb>
+                                </Track.Thumb>
+
+                                <Track.IncreaseRepeatButton>
+                                    <RepeatButton
+                                Command="ScrollBar.PageDownCommand"
+                                Focusable="False"
+                                IsTabStop="False"
+                                Opacity="0">
+                                        <RepeatButton.Template>
+                                            <ControlTemplate TargetType="{x:Type RepeatButton}">
+                                                <Border Background="Transparent"/>
+                                            </ControlTemplate>
+                                        </RepeatButton.Template>
+                                    </RepeatButton>
+                                </Track.IncreaseRepeatButton>
+
+                            </Track>
+                        </Grid>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
     </Application.Resources>
 </Application>

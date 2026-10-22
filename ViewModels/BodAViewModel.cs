@@ -389,7 +389,6 @@ namespace NNUI1_Semestralni_prace_1.ViewModels
                 cistePixely = new byte[vyskaBludiste * stride];
                 bgr.CopyPixels(cistePixely, stride, 0);
 
-                // Matice průchodnosti
                 pruchoziMapa = new bool[sirkaBludiste, vyskaBludiste];
 
                 for (int y = 0; y < vyskaBludiste; y++)
@@ -591,21 +590,21 @@ namespace NNUI1_Semestralni_prace_1.ViewModels
         /// <param name="green">Hodnota zeleného kanálu (0-255)</param>
         /// <param name="red">Hodnota červeného kanálu (0-255)</param>
         /// <returns>Vrací true, pokud pixel je bílá chodba jinak false</returns>
-        private bool JePixelBilaChodbaVBludisti(int blue, int green, int red)
+        private bool JePixelBilaChodbaVBludisti(byte blue, byte green, byte red)
         {
-            if(blue < 0 || blue > PolovinaBarevnehoSpektra * 2)
+            if(blue < 0)
             {
-                throw new ArgumentOutOfRangeException(nameof(blue), $"Hodnota barevného kanálu {nameof(blue)} není v rozmezí 0-{PolovinaBarevnehoSpektra * 2 - 1}!");
+                throw new ArgumentOutOfRangeException(nameof(blue), $"Hodnota barevného kanálu {nameof(blue)} je menší než 0!");
             }
 
-            if(green < 0 || green > PolovinaBarevnehoSpektra * 2)
+            if(green < 0)
             {
-                throw new ArgumentOutOfRangeException(nameof(green), $"Hodnota barevného kanálu {nameof(green)} není v rozmezí 0-{PolovinaBarevnehoSpektra * 2 - 1}!");
+                throw new ArgumentOutOfRangeException(nameof(green), $"Hodnota barevného kanálu {nameof(green)} je menší než 0!");
             }
 
-            if(red < 0 || red > PolovinaBarevnehoSpektra * 2)
+            if(red < 0)
             {
-                throw new ArgumentOutOfRangeException(nameof(red), $"Hodnota barevného kanálu {nameof(red)} není v rozmezí 0-{PolovinaBarevnehoSpektra * 2 - 1}!");
+                throw new ArgumentOutOfRangeException(nameof(red), $"Hodnota barevného kanálu {nameof(red)} je menší než 0");
             }
 
             // Binarizace: Pokud jsou všechny složky světlejší než polovina spektra (128)

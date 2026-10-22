@@ -159,12 +159,12 @@ namespace NNUI1_Semestralni_prace_1.Algorithms
         }
 
         /// <summary>
-        /// Metoda slouží k nalezení nejlevnější cesty bludištěm ze zadaného startovního stavu agenta do cíle pomocí algoritmu A*
+        /// Metoda slouží k nalezení nejlevnější cesty bludištěm ze zadaného startovního stavu agenta do cíle
         /// </summary>
         /// <param name="startAgent">Počáteční stav agenta</param>
         /// <param name="xCil">X-ová souřadnice cílového bodu</param>
         /// <param name="yCil">Y-ová souřadnice cílového bodu</param>
-        /// <returns>Vrací objekt obsahující nalezený seznam stavů, množinu prozkoumaných bodů a celkovou cenu cesty</returns>
+        /// <returns>Vrací objekt <see cref="VysledekHledani"/> obsahující nalezený seznam stavů, množinu prozkoumaných bodů a celkovou cenu cesty</returns>
         /// <exception cref="ArgumentOutOfRangeException">Výjimka se vystaví, pokud kterákoliv souřadnice leží mimo rozměry bludiště</exception>
         /// <exception cref="NullReferenceException">Výjimka se vystaví, pokud počáteční stav agenta je NULL</exception>
         public VysledekHledani NajdiNejlepsiCestuBludistem(Agent startAgent, int xCil, int yCil)
@@ -288,6 +288,140 @@ namespace NNUI1_Semestralni_prace_1.Algorithms
 
             // Pokud je cíl v bludišti nepřístupný, vrátí se prázdné výsledky
             return new VysledekHledani(null, prohledanePozice, 0);
+        }
+
+        /// <summary>
+        /// Metoda slouží k asynchronnímu nalezení nejlevnější cesty bludištěm ze zadaného startovního stavu agenta do cíle
+        /// </summary>
+        /// <param name="startAgent"></param>
+        /// <param name="xCil"></param>
+        /// <param name="yCil"></param>
+        /// <param name="onKrokProhledano"></param>
+        /// <param name="ct"></param>
+        /// <param name="pauseEvent"></param>
+        /// <returns>Vrací objekt <see cref="VysledekHledani"/> obsahující nalezený seznam stavů, množinu prozkoumaných bodů a celkovou cenu cesty</returns>
+        /// <exception cref="ArgumentOutOfRangeException">Výjimka se vystaví, pokud kterákoliv souřadnice leží mimo rozměry bludiště</exception>
+        /// <exception cref="NullReferenceException">Výjimka se vystaví, pokud počáteční stav agenta je NULL</exception>
+        public async Task<VysledekHledani> NajdiCestuAsync(
+            Agent startAgent,
+            int xCil,
+            int yCil,
+            Func<(int X, int Y), Task> onKrokProhledano,
+            CancellationToken ct,
+            ManualResetEventSlim pauseEvent)
+        {
+            if (xCil < 0 || xCil >= sirka || yCil < 0 || yCil >= vyska)
+            {
+                throw new ArgumentOutOfRangeException(nameof(xCil), "Zadané souřadnice leží mimo rozměry bludiště!");
+            }
+
+            if (startAgent == null)
+            {
+                throw new NullReferenceException(nameof(startAgent));
+            }
+
+            PriorityQueue<Uzel, int> uzly = new PriorityQueue<Uzel, int>();
+            Dictionary<ValueTuple<int, int, SmerNatoceni>, int> nejlepsíCena = new Dictionary<ValueTuple<int, int, SmerNatoceni>, int>();
+            HashSet<ValueTuple<int, int>> prohledanePozice = new HashSet<ValueTuple<int, int>>();
+
+            ValueTuple<int, int, SmerNatoceni> startKlic = (startAgent.SouradniceX, startAgent.SouradniceY, startAgent.AktualniSmerNatoceni);
+            nejlepsíCena[startKlic] = 0;
+            int startHeuristika = VypocitejHeuristiku(startAgent.SouradniceX, startAgent.SouradniceY, xCil, yCil);
+            Uzel startUzel = new Uzel(startAgent, 0, startHeuristika, null);
+            uzly.Enqueue(startUzel, startUzel.OdhadCenyCesty);
+
+            int pocetUzlu = 0;
+
+            while (uzly.Count > 0)
+            {
+                ct.ThrowIfCancellationRequested();
+                pauseEvent.Wait(ct);
+
+                Uzel aktualniUzel = uzly.Dequeue();
+                Agent? aktualniAgent = aktualniUzel.Agent;
+
+                if (aktualniAgent != null)
+                {
+                    pocetUzlu++;
+                    ValueTuple<int, int, SmerNatoceni> aktualniKlic = (aktualniAgent.SouradniceX, aktualniAgent.SouradniceY, aktualniAgent.AktualniSmerNatoceni);
+
+                    if (aktualniUzel.Cena > nejlepsíCena[aktualniKlic])
+                    {
+                        continue;
+                    }
+
+                    // Výpis souřadnic při spuštění v IDE
+                    if (Debugger.IsAttached)
+                    {
+                        Debug.WriteLine($"Prohledávám: [{aktualniAgent.SouradniceX}, {aktualniAgent.SouradniceY}], Směr: {aktualniAgent.AktualniSmerNatoceni}");
+                    }
+
+                    var pozice = (aktualniAgent.SouradniceX, aktualniAgent.SouradniceY);
+                    if (prohledanePozice.Add(pozice))
+                    {
+                        await onKrokProhledano(pozice);
+                    }
+
+                    // Dosažení cílového bodu
+                    if (aktualniAgent.SouradniceX == xCil && aktualniAgent.SouradniceY == yCil)
+                    {
+                        List<Agent> cesta = new List<Agent>();
+                        Uzel? uzel = aktualniUzel;
+                        while (uzel != null)
+                        {
+                            if (uzel.Agent != null)
+                            {
+                                cesta.Add(uzel.Agent);
+                            }
+                            uzel = uzel.Rodic;
+                        }
+                        cesta.Reverse();
+
+                        int hloubka = Math.Max(1, cesta.Count - 1);
+                        double bStar = EfektivniFaktorVetveni.Spocti(pocetUzlu, hloubka);
+
+                        return new VysledekHledani(cesta, prohledanePozice, aktualniUzel.Cena, pocetUzlu, bStar);
+                    }
+
+                    // Generování 4 možných akcí
+                    List<ValueTuple<Agent, int>> vsechnyAkceAgenta = new List<ValueTuple<Agent, int>>();
+
+                    Agent agentKrokVpred = KlonujAgenta(aktualniAgent);
+                    agentKrokVpred.PosunSeOPoleDopredu();
+                    if (JeVolno(agentKrokVpred.SouradniceX, agentKrokVpred.SouradniceY))
+                    {
+                        vsechnyAkceAgenta.Add((agentKrokVpred, CenaKroku));
+                    }
+
+                    Agent agentOtoceni90StupnuVlevo = KlonujAgenta(aktualniAgent);
+                    agentOtoceni90StupnuVlevo.OtocSeO90StupnuDoleva();
+                    vsechnyAkceAgenta.Add((agentOtoceni90StupnuVlevo, CenaOtoceniO90Stupnu));
+
+                    Agent agentOtoceni90StupnuVpravo = KlonujAgenta(aktualniAgent);
+                    agentOtoceni90StupnuVpravo.OtocSeO90StupnuDoprava();
+                    vsechnyAkceAgenta.Add((agentOtoceni90StupnuVpravo, CenaOtoceniO90Stupnu));
+
+                    Agent agentOtoceni180Stupnu = KlonujAgenta(aktualniAgent);
+                    agentOtoceni180Stupnu.OtocSeO180Stupnu();
+                    vsechnyAkceAgenta.Add((agentOtoceni180Stupnu, CenaOtoceniO180Stupnu));
+
+                    foreach (ValueTuple<Agent, int> akce in vsechnyAkceAgenta)
+                    {
+                        int novaCena = aktualniUzel.Cena + akce.Item2;
+                        ValueTuple<int, int, SmerNatoceni> klic = (akce.Item1.SouradniceX, akce.Item1.SouradniceY, akce.Item1.AktualniSmerNatoceni);
+
+                        if (!nejlepsíCena.TryGetValue(klic, out int dosavadniCena) || novaCena < dosavadniCena)
+                        {
+                            nejlepsíCena[klic] = novaCena;
+                            int novaHeuristika = VypocitejHeuristiku(akce.Item1.SouradniceX, akce.Item1.SouradniceY, xCil, yCil);
+                            Uzel novyUzel = new Uzel(akce.Item1, novaCena, novaHeuristika, aktualniUzel);
+                            uzly.Enqueue(novyUzel, novyUzel.OdhadCenyCesty);
+                        }
+                    }
+                }
+            }
+
+            return new VysledekHledani(null, prohledanePozice, 0, pocetUzlu, 0);
         }
     }
 }
