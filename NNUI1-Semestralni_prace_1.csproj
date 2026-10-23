@@ -7,6 +7,7 @@
     <Nullable>enable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>
     <UseWPF>true</UseWPF>
+    <ApplicationIcon>Images\Ikona_Programu.ico</ApplicationIcon>
   </PropertyGroup>
 
   <ItemGroup>
@@ -20,6 +21,7 @@
     <None Remove="Images\bludiste_nosorozec.png" />
     <None Remove="Images\Hourglass.gif" />
     <None Remove="Images\Icon_Hourglass.ico" />
+    <None Remove="Images\Ikona_Programu.ico" />
   </ItemGroup>
 
   <ItemGroup>
@@ -47,11 +49,14 @@
     <Content Include="Images\bludiste_nosorozec.png">
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
     </Content>
-    <Content Include="Images\Icon_Hourglass.ico">
+    <Resource Include="Images\Icon_Hourglass.ico">
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
-    </Content>
+    </Resource>
+    <Resource Include="Images\Ikona_Programu.ico">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </Resource>
     <Resource Include="Images\Hourglass.gif">
-      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+      <CopyToOutputDirectory>Never</CopyToOutputDirectory>
     </Resource>
   </ItemGroup>
 

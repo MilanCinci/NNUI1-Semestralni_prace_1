@@ -8,7 +8,8 @@
         ShowInTaskbar="False"
         Width="340" 
         Height="160" 
-        ResizeMode="NoResize" Icon="/Images/Icon_Hourglass.ico">
+        ResizeMode="NoResize" 
+        Icon="pack://application:,,,/Images/Icon_Hourglass.ico">
 
     <Border Background="White" 
             BorderBrush="#CCCCCC" 
@@ -26,7 +27,7 @@
             </Grid.ColumnDefinitions>
 
             <Image Grid.Column="0" 
-                   gif:AnimationBehavior.SourceUri="/Images/Hourglass.gif"
+                   gif:AnimationBehavior.SourceUri="pack://application:,,,/Images/Hourglass.gif"
                    Width="90" 
                    Height="90" 
                    Margin="0,0,0,15" />

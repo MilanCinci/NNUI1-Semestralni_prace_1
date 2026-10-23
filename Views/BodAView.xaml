@@ -122,7 +122,8 @@
 
                         <!-- Avatar Agenta -->
                         <Image Source="{Binding AgentAktualniAvatar}"
-                               Width="2" Height="2"
+                               Width="2" 
+                               Height="2"
                                Canvas.Left="{Binding SouradniceXAgenta}"
                                Canvas.Top="{Binding SouradniceYAgenta}"
                                IsHitTestVisible="False"
