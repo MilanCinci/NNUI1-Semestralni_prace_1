@@ -21,6 +21,7 @@ Součástí je také vizualizace průběhu prohledávání pomocí animace s mo�
 <h2>🧑‍💻 Autor</h2>
 
 Bc. Milan Cincibus
+* [![Discord](https://img.shields.io/badge/Discord-Profil-5865F2?logo=discord&logoColor=white)](https://discord.com/users/848602466694201344)
 
 <p>&nbsp</p>
 <h2>📜 Licence</h2>
