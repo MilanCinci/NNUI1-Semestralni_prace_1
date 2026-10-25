@@ -64,4 +64,8 @@
     <PackageReference Include="XamlAnimatedGif" Version="2.3.2" />
   </ItemGroup>
 
+  <ItemGroup>
+    <Folder Include="Dokumentace\" />
+  </ItemGroup>
+
 </Project>
